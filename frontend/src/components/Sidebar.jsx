@@ -14,11 +14,11 @@ const Sidebar = () => {
   const menu = [
     { name: "Dashboard", icon: LayoutDashboard, path: "/" },
     { name: "Transactions", icon: Receipt, path: "/transactions" },
-    { name: "Analytics", icon: LineChart },
-    { name: "Goals", icon: Target },
-    { name: "AI Advisor", icon: Bot },
-    { name: "Reports", icon: FileText },
-    { name: "Settings", icon: Settings }
+    { name: "Analytics", icon: LineChart, path:"/analytics"},
+    { name: "Goals", icon: Target,path:"/goals" },
+    { name: "AI Advisor", icon: Bot, path:"/AI" },
+    { name: "Reports", icon: FileText,path:"/reports" },
+    { name: "Settings", icon: Settings,path:"/settings" }
   ];
 
   return (
