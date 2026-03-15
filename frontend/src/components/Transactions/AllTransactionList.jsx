@@ -13,7 +13,7 @@ const formatCurrency = (amount) => {
   }).format(Math.abs(amount));
 };
 
-const AllTransactionList = () => {
+const AllTransactionList = ({ refreshTrigger = 0 }) => {
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -23,7 +23,6 @@ const AllTransactionList = () => {
       try {
         setLoading(true);
         const response = await getTransactions();
-        console.log(response.data);
         setTransactions(response.data || []);
       } catch (err) {
         console.error("Failed to load transactions", err);
@@ -34,7 +33,7 @@ const AllTransactionList = () => {
     };
 
     fetchTransactions();
-  }, []);
+  }, [refreshTrigger]);
 
   const handleDelete = async (id) => {
     try {
@@ -123,11 +122,11 @@ const AllTransactionList = () => {
               {/* Amount */}
               <td
                 className={`font-semibold ${
-                  t.amount > 0 ? "text-green-600" : "text-gray-900"
+                  t.type === "income" ? "text-green-600" : "text-gray-900"
                 }`}
               >
-                {t.amount > 0 ? "+" : "-"}
-                {formatCurrency(t.amount)}
+                {t.type === "income" ? "+" : "-"}
+                {formatCurrency(t.type === "income" ? t.amount : Math.abs(t.amount))}
               </td>
 
               {/* Actions */}

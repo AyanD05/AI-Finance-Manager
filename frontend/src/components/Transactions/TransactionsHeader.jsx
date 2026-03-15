@@ -1,10 +1,17 @@
-import React from "react";
+import React, { useState } from "react";
 import { Search, ChevronDown, Filter, Download, Plus } from "lucide-react";
+import AddTransactionModal from "./AddTransactionModal";
 
-const TransactionsHeader = () => {
+const TransactionsHeader = ({ onTransactionAdded }) => {
+  const [addModalOpen, setAddModalOpen] = useState(false);
+
+  const handleTransactionAdded = () => {
+    onTransactionAdded?.();
+    setAddModalOpen(false);
+  };
+
   return (
     <div>
-
       {/* Page Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
@@ -16,11 +23,22 @@ const TransactionsHeader = () => {
           </p>
         </div>
 
-        <button className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-5 py-3 rounded-xl font-medium">
+        <button
+          type="button"
+          onClick={() => setAddModalOpen(true)}
+          className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-5 py-3 rounded-xl font-medium"
+        >
           <Plus size={18} />
           Add Transaction
         </button>
       </div>
+
+      {addModalOpen && (
+        <AddTransactionModal
+          onClose={() => setAddModalOpen(false)}
+          onSuccess={handleTransactionAdded}
+        />
+      )}
 
       {/* Filters Container */}
       <div className="bg-white rounded-2xl border p-6 space-y-6">

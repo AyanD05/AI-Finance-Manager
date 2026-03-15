@@ -14,9 +14,9 @@ const {
 const { getAIInsights } = require("../controllers/analytics.controller");
 const { getBudgetPrediction } = require("../controllers/analytics.controller");
 
-router.get("/summary", getSummary);
-router.get("/categories", getCategoryBreakdown);
-router.get("/monthly",  getMonthlyTrend);
+router.get("/summary", authMiddleware, getSummary);
+router.get("/categories", authMiddleware, getCategoryBreakdown);
+router.get("/monthly", authMiddleware, getMonthlyTrend);
 
 
 

@@ -3,7 +3,7 @@ const axios = require("axios");
 
 exports.getSummary = async (req, res) => {
 
-  const userId = "b4dd405b-2b95-4020-b162-670f43b3f0f8";
+  const userId = req.user.id;
 
   const income = await prisma.transaction.aggregate({
     where: {
@@ -38,7 +38,7 @@ exports.getSummary = async (req, res) => {
 
 exports.getCategoryBreakdown = async (req, res) => {
 
-  const userId = "b4dd405b-2b95-4020-b162-670f43b3f0f8";
+  const userId = req.user.id;
 
   const data = await prisma.transaction.groupBy({
     by: ["category"],
@@ -62,7 +62,7 @@ exports.getCategoryBreakdown = async (req, res) => {
 
 exports.getMonthlyTrend = async (req, res) => {
 
-  const userId = "b4dd405b-2b95-4020-b162-670f43b3f0f8";
+  const userId = req.user.id;
 
   const data = await prisma.$queryRaw`
     SELECT 
