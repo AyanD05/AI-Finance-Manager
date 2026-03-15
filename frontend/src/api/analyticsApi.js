@@ -1,11 +1,7 @@
-import axios from "axios";
+import client from "./client";
 
-const API = axios.create({
-  baseURL: "http://localhost:5000"
-});
+export const getSummary = () => client.get("/analytics/summary");
 
-export const getSummary = () => API.get("/analytics/summary");
+export const getMonthly = () => client.get("/analytics/monthly");
 
-export const getMonthly = () => API.get("/analytics/monthly");
-
-export const getCategories = () => API.get("/analytics/categories");
+export const getCategories = () => client.get("/analytics/categories");

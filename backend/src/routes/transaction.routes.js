@@ -9,7 +9,7 @@ const {
   updateTransaction,
 } = require("../controllers/transaction.controller");
 
-router.post("/", createTransaction);
+router.post("/", authMiddleware, createTransaction);
 router.get("/", authMiddleware, getTransactions);
 router.delete("/:id", authMiddleware, deleteTransaction);
 router.put("/:id", authMiddleware, updateTransaction);

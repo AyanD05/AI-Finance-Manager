@@ -1,92 +1,9 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
-
-const transactions = [
-  {
-    date: "5 Mar 2026",
-    merchant: "Spotify Premium",
-    category: "Entertainment",
-    type: "expense",
-    amount: -149,
-  },
-  {
-    date: "1 Mar 2026",
-    merchant: "Salary - Tech Corp",
-    category: "Salary",
-    type: "income",
-    amount: 75000,
-  },
-  {
-    date: "4 Mar 2026",
-    merchant: "Amazon",
-    category: "Shopping",
-    type: "expense",
-    amount: -2499,
-  },
-  {
-    date: "3 Mar 2026",
-    merchant: "Zomato",
-    category: "Food & Dining",
-    type: "expense",
-    amount: -450,
-  },
-  {
-    date: "2 Mar 2026",
-    merchant: "Shell Gas Station",
-    category: "Transportation",
-    type: "expense",
-    amount: -2000,
-  },
-  {
-    date: "1 Mar 2026",
-    merchant: "Netflix",
-    category: "Entertainment",
-    type: "expense",
-    amount: -649,
-  },
-  {
-    date: "5 Mar 2026",
-    merchant: "Uber",
-    category: "Transportation",
-    type: "expense",
-    amount: -280,
-  },
-  {
-    date: "28 Feb 2026",
-    merchant: "Starbucks",
-    category: "Food & Dining",
-    type: "expense",
-    amount: -350,
-  },
-  {
-    date: "27 Feb 2026",
-    merchant: "Apollo Pharmacy",
-    category: "Health",
-    type: "expense",
-    amount: -850,
-  },
-  {
-    date: "26 Feb 2026",
-    merchant: "Airtel",
-    category: "Bills",
-    type: "expense",
-    amount: -599,
-  },
-  {
-    date: "25 Feb 2026",
-    merchant: "Investment Dividend",
-    category: "Investment",
-    type: "income",
-    amount: 2500,
-  },
-  {
-    date: "24 Feb 2026",
-    merchant: "BookMyShow",
-    category: "Entertainment",
-    type: "expense",
-    amount: -500,
-  },
-];
+import {
+  getTransactions,
+  deleteTransaction,
+} from "../../api/transactionsApi";
 
 const formatCurrency = (amount) => {
   return new Intl.NumberFormat("en-IN", {
@@ -97,8 +14,58 @@ const formatCurrency = (amount) => {
 };
 
 const AllTransactionList = () => {
+  const [transactions, setTransactions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchTransactions = async () => {
+      try {
+        setLoading(true);
+        const response = await getTransactions();
+        console.log(response.data);
+        setTransactions(response.data || []);
+      } catch (err) {
+        console.error("Failed to load transactions", err);
+        setError("Failed to load transactions");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTransactions();
+  }, []);
+
+  const handleDelete = async (id) => {
+    try {
+      await deleteTransaction(id);
+      setTransactions((prev) => prev.filter((t) => t.id !== id));
+    } catch (err) {
+      console.error("Failed to delete transaction", err);
+      // optional: surface error to user later
+    }
+  };
+
+  const formatDate = (date) => {
+    if (!date) return "-";
+    const d = new Date(date);
+    return d.toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
   return (
     <div className="bg-white rounded-2xl border mt-8 overflow-hidden">
+
+      {loading && (
+        <div className="p-6 text-gray-500">Loading transactions...</div>
+      )}
+
+      {!loading && error && (
+        <div className="p-6 text-red-500 text-sm">{error}</div>
+      )}
 
       {/* Table */}
       <table className="w-full text-left">
@@ -114,17 +81,29 @@ const AllTransactionList = () => {
         </thead>
 
         <tbody>
-          {transactions.map((t, index) => (
-            <tr key={index} className="border-b hover:bg-gray-50">
-              
-              <td className="p-5 text-gray-600">{t.date}</td>
+          {!loading && !error && transactions.length === 0 && (
+            <tr>
+              <td className="p-5 text-gray-500" colSpan={6}>
+                No transactions found.
+              </td>
+            </tr>
+          )}
 
-              <td className="font-medium text-gray-800">{t.merchant}</td>
+          {!loading && !error && transactions.map((t) => (
+            <tr key={t.id} className="border-b hover:bg-gray-50">
+              
+              <td className="p-5 text-gray-600">
+                {formatDate(t.date)}
+              </td>
+
+              <td className="font-medium text-gray-800">
+                {t.merchant || "-"}
+              </td>
 
               {/* Category */}
               <td>
                 <span className="bg-gray-200 text-gray-700 px-3 py-1 rounded-full text-sm">
-                  {t.category}
+                  {t.category || "Other"}
                 </span>
               </td>
 
@@ -160,6 +139,7 @@ const AllTransactionList = () => {
                 <Trash2
                   size={18}
                   className="text-red-500 cursor-pointer hover:text-red-700"
+                  onClick={() => handleDelete(t.id)}
                 />
               </td>
             </tr>
@@ -170,7 +150,10 @@ const AllTransactionList = () => {
       {/* Footer */}
       <div className="flex items-center justify-between p-6 text-gray-500">
 
-        <p>Showing 15 of 15 transactions</p>
+        <p>
+          Showing {transactions.length} transaction
+          {transactions.length === 1 ? "" : "s"}
+        </p>
 
         <div className="flex gap-3">
           <button className="border px-4 py-2 rounded-lg hover:bg-gray-100">

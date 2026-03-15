@@ -2,43 +2,11 @@ const prisma = require("../config/prisma");
 const { createTransactionSchema } = require("../validators/transaction.validator");
 const { categorizeExpense } = require("../services/categorization.service");
 
-// CREATE transaction
-exports.createTransaction = async (req, res) => {
-
-  const parsed = createTransactionSchema.safeParse(req.body);
-
-  if (!parsed.success) {
-    return res.status(400).json({
-      message: "Invalid input",
-      errors: parsed.error.errors
-    });
-  }
-  const { amount, type, category, note, merchant, date } = req.body;
-
-  const transaction = await prisma.transaction.create({
-    data: {
-      amount,
-      type,
-      category,
-      note,
-      merchant,
-      date: new Date(date),
-      userId: req.user.id,   // 🔥 from auth middleware
-    },
-  });
-
-  res.status(201).json(transaction);
-};
-
-// GET all user transactions
+// GET all user transactions (requires auth)
 exports.getTransactions = async (req, res) => {
   const transactions = await prisma.transaction.findMany({
-    where: {
-      userId: req.user.id,  // 🔥 filter by logged-in user
-    },
-    orderBy: {
-      date: "desc",
-    },
+    where: { userId: req.user.id },
+    orderBy: { date: "desc" },
   });
 
   res.json(transactions);
@@ -98,9 +66,18 @@ exports.updateTransaction = async (req, res) => {
   res.json(updated);
 };
 
+// CREATE transaction
 exports.createTransaction = async (req, res) => {
+  const parsed = createTransactionSchema.safeParse(req.body);
 
-  const { amount, type, category, note, merchant, date } = req.body;
+  if (!parsed.success) {
+    return res.status(400).json({
+      message: "Invalid input",
+      errors: parsed.error.errors
+    });
+  }
+
+  const { amount, type, category, note, merchant, date } = parsed.data;
 
   let finalCategory = category;
 
